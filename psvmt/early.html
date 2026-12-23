@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณบำนาญข้าราชการและเครื่องราชอิสริยาภรณ์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่ายและทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#627d98',
+                            600: '#486581',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(16, 42, 67, 0.06);
+        }
+        .gradient-header {
+            background: linear-gradient(135deg, #102a43 0%, #243b53 60%, #334e68 100%);
+        }
+        .gradient-gold {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="gradient-header text-white shadow-lg border-b-4 border-gold-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl gradient-gold flex items-center justify-center text-white shadow-md shrink-0">
+                        <i class="fa-solid fa-landmark text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ระบบคำนวณบำนาญข้าราชการ & เครื่องราชอิสริยาภรณ์</h1>
+                        <p class="text-royal-200 text-xs sm:text-sm mt-0.5">คำนวณอายุราชการ จำลองขั้นเงินเดือนตามบัญชีช่วงชั้น (ต่ำ/กลาง/สูง) สิทธิไหลข้ามระดับ และบำนาญ</p>
+                    </div>
+                </div>
+                <div class="bg-royal-800/80 backdrop-blur-sm px-4 py-2 rounded-xl border border-royal-700 text-xs sm:text-sm flex items-center gap-2 self-start md:self-auto">
+                    <i class="fa-regular fa-calendar-check text-gold-400"></i>
+                    <span>วันที่อ้างอิงปัจจุบัน: <strong id="currentDateDisplay" class="text-white"></strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Top Grid: Input Form & Service Age Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column: Personal & Service Input (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-5">
+                        <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                            <i class="fa-solid fa-user-tie text-royal-600"></i>
+                            ข้อมูลส่วนตัวและตำแหน่ง
+                        </h2>
+                        <button onclick="resetDefaults()" class="text-xs text-royal-600 hover:text-royal-800 bg-royal-50 hover:bg-royal-100 px-2.5 py-1 rounded-lg transition font-medium">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>ค่าเริ่มต้น
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- วันเดือนปีเกิด (พ.ศ.) -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                วันเดือนปีเกิด (พ.ศ.) <span class="text-xs font-normal text-slate-500">*ใช้คำนวณปีเกษียณ</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <select id="birthDay" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5"></select>
+                                <select id="birthMonth" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5"></select>
+                                <select id="birthYear" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5"></select>
+                            </div>
+                        </div>
+
+                        <!-- วันเดือนปีเริ่มบรรจุรับราชการ (พ.ศ.) -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                วันเดือนปีเริ่มบรรจุรับราชการ (พ.ศ.)
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <select id="startDay" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5"></select>
+                                <select id="startMonth" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5"></select>
+                                <select id="startYear" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5"></select>
+                            </div>
+                        </div>
+
+                        <!-- ระดับตำแหน่งปัจจุบัน -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label for="positionLevel" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    ระดับตำแหน่งปัจจุบัน
+                                </label>
+                                <select id="positionLevel" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5 font-medium">
+                                    <optgroup label="ประเภททั่วไป (แท่งทั่วไป)">
+                                        <option value="ปฏิบัติงาน">ระดับปฏิบัติงาน (เพดานปกติ 36,020 → ทะลุ 43,600)</option>
+                                        <option value="ชำนาญงาน">ระดับชำนาญงาน (เพดานปกติ 43,600 → ทะลุ 54,820)</option>
+                                        <option value="อาวุโส" selected>ระดับอาวุโส (เพดานปกติ 54,820 → ทะลุ 58,390)</option>
+                                        <option value="ทักษะพิเศษ">ระดับทักษะพิเศษ (เพดานสูงสุด 69,040)</option>
+                                    </optgroup>
+                                    <optgroup label="ประเภทวิชาการ">
+                                        <option value="ปฏิบัติการ">ระดับปฏิบัติการ (เพดานปกติ 36,020 → ทะลุ 43,600)</option>
+                                        <option value="ชำนาญการ">ระดับชำนาญการ (เพดานปกติ 43,600 → ทะลุ 58,390)</option>
+                                        <option value="ชำนาญการพิเศษ">ระดับชำนาญการพิเศษ (เพดานปกติ 58,390 → ทะลุ 69,040)</option>
+                                        <option value="เชี่ยวชาญ">ระดับเชี่ยวชาญ (เพดานปกติ 69,040 → ทะลุ 76,800)</option>
+                                        <option value="ทรงคุณวุฒิ">ระดับทรงคุณวุฒิ (เพดานสูงสุด 76,800)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <!-- เงินเดือนปัจจุบัน -->
+                            <div>
+                                <label for="currentSalary" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    เงินเดือนปัจจุบัน (บาท)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="currentSalary" value="38000" min="5000" max="150000" step="10"
+                                        class="bg-slate-50 border border-slate-200 text-slate-900 font-bold text-sm rounded-xl focus:ring-2 focus:ring-royal-500 focus:border-royal-500 block w-full p-2.5 pr-10">
+                                    <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">บาท</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- สวิตช์สิทธิรับเงินเดือนทะลุเพดานระดับถัดไป -->
+                        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 flex items-start gap-2.5">
+                            <input type="checkbox" id="allowOverflowCeiling" checked onchange="calculateAll()"
+                                class="mt-1 w-4 h-4 text-royal-700 bg-white border-slate-300 rounded focus:ring-royal-500 cursor-pointer">
+                            <label for="allowOverflowCeiling" class="text-xs text-slate-700 leading-relaxed cursor-pointer">
+                                <span class="font-bold text-royal-900">เปิดใช้สิทธิรับเงินเดือนเต็มขั้นทะลุไประดับถัดไป</span>
+                                <span id="overflowRuleDesc" class="block text-slate-600 mt-0.5">
+                                    ระดับอาวุโส เต็มเพดานปกติที่ 54,820 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับชำนาญการพิเศษ (58,390 บ.) ตามกฎ ก.พ./ก.กลาง อปท.
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- เพดานเงินเดือนของระดับที่เลือก -->
+                <div class="mt-4 bg-royal-50/90 border border-royal-100 rounded-xl p-3.5 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-royal-700">เพดานขั้นสูงของ<span id="selectedLevelName" class="font-semibold">ระดับอาวุโส</span>:</span>
+                        <span id="normalMaxDisplay" class="font-bold text-royal-900">54,820 บาท</span>
+                    </div>
+                    <div id="overflowMaxRow" class="flex items-center justify-between text-emerald-700 pt-1 border-t border-royal-200/60">
+                        <span class="flex items-center gap-1 font-medium">
+                            <i class="fa-solid fa-angles-up"></i>
+                            เพดานสูงสุดเมื่อทะลุ (<span id="overflowTargetName">ชำนาญการพิเศษ</span>):
+                        </span>
+                        <span id="overflowMaxDisplay" class="font-bold">58,390 บาท</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Service Age & Retirement Timeline (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-5">
+                        <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                            <i class="fa-solid fa-hourglass-half text-gold-600"></i>
+                            สรุปอายุตัว อายุราชการ และวันเกษียณ
+                        </h2>
+                        <span id="retirementFiscalYearBadge" class="bg-gold-100 text-gold-700 text-xs font-bold px-3 py-1 rounded-full">
+                            ปีงบประมาณเกษียณ 2590
+                        </span>
+                    </div>
+
+                    <!-- 4 Key Metrics Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- อายุตัวปัจจุบัน -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-medium text-slate-500">อายุตัวปัจจุบัน</span>
+                                <i class="fa-solid fa-cake-candles text-slate-400"></i>
+                            </div>
+                            <div id="currentAgeText" class="text-lg sm:text-xl font-bold text-slate-800">-</div>
+                            <div id="retirementDateText" class="text-xs text-royal-600 mt-1 font-medium">เกษียณวันที่ 30 กันยายน 2590</div>
+                        </div>
+
+                        <!-- อายุราชการปัจจุบัน -->
+                        <div class="bg-blue-50/60 rounded-xl p-4 border border-blue-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-medium text-blue-700">อายุราชการปัจจุบัน (ทำมาแล้ว)</span>
+                                <i class="fa-solid fa-briefcase text-blue-500"></i>
+                            </div>
+                            <div id="currentServiceText" class="text-lg sm:text-xl font-bold text-blue-950">-</div>
+                            <div id="currentServiceYearsDecimal" class="text-xs text-blue-600 mt-1">คิดเป็น 0.00 ปี</div>
+                        </div>
+
+                        <!-- อายุราชการที่เหลือ -->
+                        <div class="bg-amber-50/60 rounded-xl p-4 border border-amber-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-medium text-amber-800">อายุราชการที่เหลือ (ถึงวันเกษียณ)</span>
+                                <i class="fa-solid fa-clock text-amber-500"></i>
+                            </div>
+                            <div id="remainingServiceText" class="text-lg sm:text-xl font-bold text-amber-950">-</div>
+                            <div id="remainingRoundsText" class="text-xs text-amber-700 mt-1">เหลือรอบเลื่อนขั้นอีกประมาณ 0 รอบ</div>
+                        </div>
+
+                        <!-- อายุราชการรวม ณ วันเกษียณ -->
+                        <div class="bg-emerald-50/70 rounded-xl p-4 border border-emerald-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold text-emerald-800">อายุราชการรวม ณ วันเกษียณ</span>
+                                <i class="fa-solid fa-award text-emerald-600"></i>
+                            </div>
+                            <div id="totalServiceText" class="text-lg sm:text-xl font-bold text-emerald-950">-</div>
+                            <div id="totalServiceMultiplier" class="text-xs text-emerald-700 mt-1 font-medium">ตัวคูณบำนาญ: 0.00 ปี</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Progress Bar of Service Life -->
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                    <div class="flex justify-between text-xs font-medium text-slate-600 mb-2">
+                        <span>ความคืบหน้าอายุราชการ (<span id="progressPercentText">0%</span>)</span>
+                        <span id="pensionEligibilityBadge" class="text-emerald-600 font-semibold">
+                            <i class="fa-solid fa-circle-check mr-1"></i>มีสิทธิรับบำนาญ (อายุราชการครบ 25 ปีขึ้นไป)
+                        </span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                        <div id="serviceProgressBar" class="bg-gradient-to-r from-royal-600 to-emerald-500 h-3 rounded-full transition-all duration-500" style="width: 40%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                        <span id="timelineStartLabel">เริ่มบรรจุ: 1 ม.ค. 2556</span>
+                        <span id="timelineNowLabel">ปัจจุบัน</span>
+                        <span id="timelineEndLabel">เกษียณ: 30 ก.ย. 2590</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Section: Salary Step Simulation & Pension Result -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Salary Step Configuration (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+                            จำลองการเลื่อนขั้นเงินเดือน (ตามช่วงชั้น)
+                        </h2>
+                    </div>
+
+                    <!-- Mode Selector Tabs -->
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+                        <button id="btnModeAuto" onclick="setStepMode('auto')" class="py-2 px-3 rounded-lg text-sm font-semibold bg-white text-royal-900 shadow-sm transition">
+                            <i class="fa-solid fa-wand-magic-sparkles text-gold-500 mr-1.5"></i>Auto (ตามบัญชีขั้น)
+                        </button>
+                        <button id="btnModeCustom" onclick="setStepMode('custom')" class="py-2 px-3 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+                            <i class="fa-solid fa-sliders text-royal-500 mr-1.5"></i>กำหนดเอง (Custom)
+                        </button>
+                    </div>
+
+                    <!-- Auto Mode Panel -->
+                    <div id="autoModePanel" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">เลือกเกณฑ์การเลื่อนขั้นเฉลี่ยต่อปี (Auto Preset):</label>
+                            <select id="autoStepPreset" onchange="calculateAll()" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 block w-full p-2.5 font-medium">
+                                <option value="1.0">ปีละ 1.0 ขั้น (รอบละ 0.5 ขั้น / ปกติขั้นต่ำ)</option>
+                                <option value="1.5">ปีละ 1.5 ขั้น (รอบละ 0.5 + 1.0 ขั้น)</option>
+                                <option value="2.0" selected>ปีละ 2.0 ขั้น (รอบละ 1.0 ขั้น - ค่าเริ่มต้น)</option>
+                                <option value="2.5">ปีละ 2.5 ขั้น (รอบละ 1.0 + 1.5 ขั้น)</option>
+                                <option value="3.0">ปีละ 3.0 ขั้น (รอบละ 1.5 ขั้น / ดีเด่น)</option>
+                            </select>
+                        </div>
+
+                        <!-- กล่องแสดงช่วงชั้นของระดับตำแหน่ง (ขั้นต่ำ / ขั้นกลาง / ขั้นสูง) -->
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-royal-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-layer-group text-royal-600"></i>
+                                    โครงสร้างบัญชีช่วงชั้น (<span id="tierLevelTitle">ระดับอาวุโส</span>)
+                                </span>
+                                <span id="currentTierBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
+                                    อยู่ช่วง: ขั้นกลาง
+                                </span>
+                            </div>
+                            
+                            <div id="tierBreakdownList" class="grid grid-cols-1 gap-1.5 text-[11px]">
+                                <!-- Tier items injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Mode Panel -->
+                    <div id="customModePanel" class="hidden space-y-3">
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                            <i class="fa-solid fa-pen-to-square mr-1 text-amber-600"></i>
+                            ระบุจำนวนขั้นที่ได้ต่อปี (เช่น 1.5 หรือ 2) หากเว้นว่างไว้ ระบบจะคำนวณตามช่วงชั้น <strong>Auto (2 ขั้น/ปี)</strong> ให้อัตโนมัติ
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนขั้นที่ได้ต่อปี</label>
+                                <input type="number" id="customStepsPerYear" placeholder="Auto (2.0)" step="0.5" min="0" max="4" oninput="calculateAll()"
+                                    class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 block w-full p-2.5">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">มูลค่า 1 ขั้นคงที่ (บาท)</label>
+                                <input type="number" id="customStepValue" placeholder="ตามช่วงชั้นจริง" step="50" min="100" max="5000" oninput="calculateAll()"
+                                    class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-royal-500 block w-full p-2.5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step Value Info -->
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-1">
+                    <div class="flex justify-between">
+                        <span>อัตราเพิ่ม 1 ขั้น ณ ฐานเงินเดือนปัจจุบัน:</span>
+                        <span id="stepValueDisplay" class="font-bold text-royal-900">~1,390 บาท/ขั้น</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>อัตราเพิ่มในปีปัจจุบัน (<span id="stepsPerYearLabel">2.0</span> ขั้น/ปี):</span>
+                        <span id="yearlyIncreaseDisplay" class="font-bold text-emerald-600">+2,780 บาท/ปี</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pension Calculation Result Card (7 cols) -->
+            <div class="lg:col-span-7 bg-gradient-to-br from-royal-900 via-royal-800 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between relative overflow-hidden">
+                <!-- Decorative background icon -->
+                <i class="fa-solid fa-coins absolute -right-6 -bottom-6 text-9xl text-white/5 pointer-events-none"></i>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-5">
+                        <h2 class="text-lg font-bold flex items-center gap-2 text-gold-400">
+                            <i class="fa-solid fa-calculator"></i>
+                            ประมาณการเงินบำนาญรายเดือน (ไม่เข้า กบข.)
+                        </h2>
+                        <span class="text-xs bg-white/10 px-2.5 py-1 rounded-lg text-royal-100">
+                            สูตร: (เงินเดือนสุดท้าย × อายุราชการ) ÷ 50
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                        <!-- เงินเดือนเดือนสุดท้ายที่คาดว่าจะได้รับ -->
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                            <div class="text-xs text-royal-200 mb-1">เงินเดือนเดือนสุดท้าย ณ วันเกษียณ</div>
+                            <div id="finalSalaryDisplay" class="text-2xl sm:text-3xl font-bold text-white">58,390 <span class="text-sm font-normal text-royal-200">บาท</span></div>
+                            <div id="ceilingReachedNote" class="text-xs text-gold-300 mt-1.5 flex items-start gap-1.5 leading-snug">
+                                <i class="fa-solid fa-circle-up mt-0.5"></i> <span>เต็มขั้นอาวุโส และทะลุไปเพดานชำนาญการพิเศษ</span>
+                            </div>
+                        </div>
+
+                        <!-- บำนาญรายเดือนสุทธิ (สูตรปกติ) -->
+                        <div class="bg-gradient-to-r from-gold-600/90 to-amber-500/90 rounded-xl p-4 border border-gold-300/40 shadow-lg">
+                            <div class="text-xs text-amber-100 font-medium mb-1">บำนาญที่คาดว่าจะได้รับต่อเดือน</div>
+                            <div id="pensionMonthlyDisplay" class="text-2xl sm:text-3xl font-bold text-white">40,581 <span class="text-sm font-normal text-amber-100">บาท/เดือน</span></div>
+                            <div id="pensionPercentOfFinal" class="text-xs text-white/90 mt-1.5 font-medium">
+                                คิดเป็น 69.5% ของเงินเดือนเดือนสุดท้าย
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison & Formula Details -->
+                <div class="bg-black/25 rounded-xl p-3.5 text-xs space-y-2 border border-white/5">
+                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1 text-royal-100">
+                        <span>วิธีคำนวณ: (<span id="formulaSalary">58,390</span> × <span id="formulaYears">34.75</span> ปี) ÷ 50</span>
+                        <span class="font-semibold text-gold-300">= <span id="formulaRawResult">40,581.05</span> บาท</span>
+                    </div>
+                    <div class="border-t border-white/10 pt-2 flex flex-col sm:flex-row sm:justify-between gap-1 text-royal-200">
+                        <span>หมายเหตุ (กรณีไม่เข้า กบข. รับได้สูงสุดไม่เกิน 100% ของเงินเดือนสุดท้าย):</span>
+                        <span id="pensionCapCompare" class="text-emerald-300 font-medium">ไม่เกินเพดาน 100% (รับเต็มจำนวน)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Royal Decorations Section (เครื่องราชอิสริยาภรณ์) -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+                <div>
+                    <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                        <i class="fa-solid fa-medal text-gold-500 text-xl"></i>
+                        ตรวจสอบชั้นเครื่องราชอิสริยาภรณ์
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">กดเลือกชั้นเครื่องราชฯ ด้านล่างเพื่อดูชื่อเต็ม อักษรย่อ และเกณฑ์การขอพระราชทานสำหรับระดับอาวุโส / ระดับตำแหน่ง</p>
+                </div>
+                <span class="text-xs bg-royal-50 text-royal-700 px-3 py-1.5 rounded-lg font-medium border border-royal-100 self-start sm:self-auto">
+                    <i class="fa-solid fa-star text-gold-500 mr-1"></i>ระดับอาวุโส สูงสุดที่ ท.ช. / ป.ม. (ตามเงื่อนไข)
+                </span>
+            </div>
+
+            <!-- Decoration Selector Buttons -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5 mb-6" id="decorationButtonsContainer">
+                <!-- Buttons injected via JS -->
+            </div>
+
+            <!-- Selected Decoration Detail Card -->
+            <div id="decorationDetailCard" class="bg-gradient-to-r from-royal-50 via-white to-gold-50/40 rounded-2xl p-5 border border-royal-100 transition-all">
+                <div class="flex flex-col md:flex-row gap-5 items-start md:items-center">
+                    <!-- Ribbon / Medal Badge Visual -->
+                    <div id="medalVisualBadge" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex flex-col items-center justify-center text-white shadow-md shrink-0 font-bold border-2 border-white">
+                        <span id="medalShortCode" class="text-xl sm:text-2xl tracking-wider">ท.ม.</span>
+                        <span class="text-[10px] opacity-90 font-normal mt-0.5">ชั้นสายสะพาย/ต่ำกว่า</span>
+                    </div>
+
+                    <!-- Text Details -->
+                    <div class="flex-grow space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 id="medalFullName" class="text-lg sm:text-xl font-bold text-royal-900">ทวีติยาภรณ์มงกุฎไทย (ท.ม.)</h3>
+                            <span id="medalOrderBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-800">
+                                ชั้นที่ 2 ของตระกูลมงกุฎไทย
+                            </span>
+                        </div>
+                        <p id="medalCriteriaText" class="text-sm text-slate-700 leading-relaxed">
+                            <strong>เกณฑ์สำหรับระดับอาวุโส:</strong> ข้าราชการระดับอาวุโส เริ่มต้นขอพระราชทานชั้น ท.ม. ได้เมื่อดำรงตำแหน่งระดับอาวุโส และได้รับชั้น ต.ช. มาแล้วไม่น้อยกว่า 3 ปีบริบูรณ์
+                        </p>
+                        <div class="pt-1 flex flex-wrap gap-3 text-xs text-slate-600">
+                            <span class="bg-white px-3 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-circle text-emerald-500"></i>
+                                <span id="medalBenefitText">สิทธิประโยชน์: ได้รับเกียรติยศตามระเบียบสำนักนายกรัฐมนตรีฯ</span>
+                            </span>
+                            <span class="bg-white px-3 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-layer-group text-royal-500"></i>
+                                <span id="medalNextStepText">ชั้นถัดไป: ทวีติยาภรณ์ช้างเผือก (ท.ช.)</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary Projection Table Section -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-royal-900 flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-royal-600"></i>
+                        ตารางคาดการณ์อัตราเงินเดือนและอายุราชการรายปี (จนถึงปีเกษียณ)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">แสดงการเติบโตของเงินเดือนในแต่ละปีงบประมาณ ตามช่วงชั้น (ต่ำ / กลาง / สูง) และการไหลทะลุเพดานระดับถัดไป</p>
+                </div>
+                <button onclick="toggleTableCollapse()" id="toggleTableBtn" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-xl transition self-start sm:self-auto">
+                    <i class="fa-solid fa-chevron-up mr-1"></i>ซ่อน/แสดงตาราง
+                </button>
+            </div>
+
+            <div id="projectionTableWrapper" class="overflow-x-auto max-h-96 rounded-xl border border-slate-200">
+                <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                    <thead class="bg-royal-900 text-white sticky top-0 z-10">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">ปี พ.ศ. (งบประมาณ)</th>
+                            <th class="px-4 py-3 font-semibold">อายุตัว</th>
+                            <th class="px-4 py-3 font-semibold">อายุราชการ</th>
+                            <th class="px-4 py-3 font-semibold">ช่วงชั้นเงินเดือน</th>
+                            <th class="px-4 py-3 font-semibold text-center">ขั้นที่ได้/ปี</th>
+                            <th class="px-4 py-3 font-semibold text-right">เงินเดือนคาดการณ์ (บาท)</th>
+                            <th class="px-4 py-3 font-semibold text-center">สถานะเพดานเงินเดือน</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projectionTableBody" class="divide-y divide-slate-100 bg-white">
+                        <!-- Rows injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 space-y-1">
+            <p class="font-medium text-slate-700">โปรแกรมคำนวณบำนาญข้าราชการ (แบบไม่เข้า กบข. / บำนาญปกติ) และข้อมูลเครื่องราชอิสริยาภรณ์</p>
+            <p>* หมายเหตุ: อ้างอิงบัญชีอัตราเงินเดือนข้าราชการพลเรือน/ข้าราชการส่วนท้องถิ่น (อปท.) แบ่งตามช่วงชั้นขั้นต่ำ ขั้นกลาง ขั้นสูง และสิทธิรับเงินเดือนเต็มขั้นทะลุระดับถัดไปตามกฎหมาย</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ข้อมูลเดือนภาษาไทย
+        const THAI_MONTHS = [
+            "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+            "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+        ];
+        const THAI_MONTHS_SHORT = [
+            "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+            "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+        ];
+
+        // โครงสร้างบัญชีเงินเดือนแยกตามช่วงชั้น (ขั้นต่ำ / ขั้นกลาง / ขั้นสูง) และสิทธิไหลข้ามระดับ (Overflow)
+        // อ้างอิงบัญชีเงินเดือนข้าราชการพลเรือน / อปท. (แท่งทั่วไป & แท่งวิชาการ)
+        const SALARY_BANDS = {
+            "ปฏิบัติงาน": {
+                normalMax: 36020,
+                overflowMax: 43600,
+                overflowTarget: "ชำนาญงาน",
+                overflowDesc: "ระดับปฏิบัติงาน เต็มเพดานปกติที่ 36,020 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับชำนาญงาน (43,600 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 18500, stepVal: 550, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 18500, max: 27500, stepVal: 820, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 27500, max: 36020, stepVal: 1080, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุระดับชำนาญงาน", min: 36020, max: 43600, stepVal: 1320, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "ชำนาญงาน": {
+                normalMax: 43600,
+                overflowMax: 54820,
+                overflowTarget: "อาวุโส",
+                overflowDesc: "ระดับชำนาญงาน เต็มเพดานปกติที่ 43,600 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับอาวุโส (54,820 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 24500, stepVal: 850, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 24500, max: 34500, stepVal: 1120, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 34500, max: 43600, stepVal: 1380, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุระดับอาวุโส", min: 43600, max: 54820, stepVal: 1620, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "อาวุโส": {
+                normalMax: 54820,
+                overflowMax: 58390,
+                overflowTarget: "ชำนาญการพิเศษ",
+                overflowDesc: "ระดับอาวุโส (แท่งทั่วไป) เต็มเพดานปกติที่ 54,820 บ. หากเต็มขั้นแล้วสามารถรับเงินเดือนทะลุไปใช้เพดานระดับชำนาญการพิเศษ (58,390 บ.) ตามระเบียบ",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 31500, stepVal: 1080, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 31500, max: 43500, stepVal: 1390, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 43500, max: 54820, stepVal: 1680, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุชำนาญการพิเศษ", min: 54820, max: 58390, stepVal: 1790, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "ทักษะพิเศษ": {
+                normalMax: 69040,
+                overflowMax: 69040,
+                overflowTarget: null,
+                overflowDesc: "ระดับทักษะพิเศษ เป็นระดับสูงสุดของแท่งทั่วไป (เพดานขั้นสูง 69,040 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 50000, stepVal: 1600, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 50000, max: 60000, stepVal: 1850, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 60000, max: 69040, stepVal: 2100, badgeClass: "bg-indigo-100 text-indigo-800" }
+                ]
+            },
+            "ปฏิบัติการ": {
+                normalMax: 36020,
+                overflowMax: 43600,
+                overflowTarget: "ชำนาญการ",
+                overflowDesc: "ระดับปฏิบัติการ เต็มเพดานปกติที่ 36,020 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับชำนาญการ (43,600 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 21000, stepVal: 680, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 21000, max: 29000, stepVal: 920, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 29000, max: 36020, stepVal: 1150, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุระดับชำนาญการ", min: 36020, max: 43600, stepVal: 1380, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "ชำนาญการ": {
+                normalMax: 43600,
+                overflowMax: 58390,
+                overflowTarget: "ชำนาญการพิเศษ",
+                overflowDesc: "ระดับชำนาญการ เต็มเพดานปกติที่ 43,600 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับชำนาญการพิเศษ (58,390 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 26500, stepVal: 920, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 26500, max: 35500, stepVal: 1180, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 35500, max: 43600, stepVal: 1420, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุชำนาญการพิเศษ", min: 43600, max: 58390, stepVal: 1680, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "ชำนาญการพิเศษ": {
+                normalMax: 58390,
+                overflowMax: 69040,
+                overflowTarget: "เชี่ยวชาญ",
+                overflowDesc: "ระดับชำนาญการพิเศษ เต็มเพดานปกติที่ 58,390 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับเชี่ยวชาญ (69,040 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 36000, stepVal: 1250, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 36000, max: 47500, stepVal: 1550, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 47500, max: 58390, stepVal: 1820, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุระดับเชี่ยวชาญ", min: 58390, max: 69040, stepVal: 2050, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "เชี่ยวชาญ": {
+                normalMax: 69040,
+                overflowMax: 76800,
+                overflowTarget: "ทรงคุณวุฒิ",
+                overflowDesc: "ระดับเชี่ยวชาญ เต็มเพดานปกติที่ 69,040 บ. สามารถรับเงินเดือนไหลไปใช้เพดานระดับทรงคุณวุฒิ (76,800 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 48000, stepVal: 1600, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 48000, max: 59000, stepVal: 1900, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 59000, max: 69040, stepVal: 2150, badgeClass: "bg-indigo-100 text-indigo-800" },
+                    { name: "ทะลุทรงคุณวุฒิ", min: 69040, max: 76800, stepVal: 2350, badgeClass: "bg-purple-100 text-purple-800", isOverflow: true }
+                ]
+            },
+            "ทรงคุณวุฒิ": {
+                normalMax: 76800,
+                overflowMax: 76800,
+                overflowTarget: null,
+                overflowDesc: "ระดับทรงคุณวุฒิ เป็นระดับสูงสุดของแท่งวิชาการ (เพดานขั้นสูง 76,800 บ.)",
+                tiers: [
+                    { name: "ขั้นต่ำ", min: 0, max: 56000, stepVal: 1850, badgeClass: "bg-sky-100 text-sky-800" },
+                    { name: "ขั้นกลาง", min: 56000, max: 67000, stepVal: 2150, badgeClass: "bg-blue-100 text-blue-800" },
+                    { name: "ขั้นสูง", min: 67000, max: 76800, stepVal: 2450, badgeClass: "bg-indigo-100 text-indigo-800" }
+                ]
+            }
+        };
+
+        // ข้อมูลเครื่องราชอิสริยาภรณ์ (เรียงจากชั้นต้นไปสูงสุด)
+        const ROYAL_DECORATIONS = [
+            {
+                code: "บ.ม.",
+                fullName: "เบญจมาภรณ์มงกุฎไทย",
+                rankText: "ชั้นที่ 5 ตระกูลมงกุฎไทย",
+                color: "bg-sky-600",
+                criteria: "เริ่มต้นขอพระราชทานสำหรับข้าราชการระดับปฏิบัติงาน หรือปฏิบัติการ ที่มีระยะเวลารับราชการครบตามเกณฑ์ (เช่น บรรจุครบ 5 ปีบริบูรณ์)",
+                benefit: "เครื่องราชอิสริยาภรณ์ชั้นเริ่มต้นสำหรับข้าราชการพลเรือน/ส่วนท้องถิ่น",
+                nextStep: "เบญจมาภรณ์ช้างเผือก (บ.ช.)"
+            },
+            {
+                code: "บ.ช.",
+                fullName: "เบญจมาภรณ์ช้างเผือก",
+                rankText: "ชั้นที่ 5 ตระกูลช้างเผือก",
+                color: "bg-red-600",
+                criteria: "ข้าราชการระดับปฏิบัติงาน/ปฏิบัติการ ที่ได้รับชั้น บ.ม. มาแล้วไม่น้อยกว่า 5 ปีบริบูรณ์",
+                benefit: "ได้รับสิทธิประดับแพรแถบย่อและเครื่องราชฯ ในงานพิธีการ",
+                nextStep: "จัตุรถาภรณ์มงกุฎไทย (จ.ม.)"
+            },
+            {
+                code: "จ.ม.",
+                fullName: "จัตุรถาภรณ์มงกุฎไทย",
+                rankText: "ชั้นที่ 4 ตระกูลมงกุฎไทย",
+                color: "bg-blue-700",
+                criteria: "ข้าราชการระดับชำนาญงาน หรือชำนาญการ เริ่มต้นขอพระราชทานชั้น จ.ม. ได้เมื่อดำรงตำแหน่งระดับชำนาญงาน/ชำนาญการ",
+                benefit: "เป็นชั้นมาตรฐานสำหรับผู้ดำรงตำแหน่งระดับชำนาญงาน / ชำนาญการ",
+                nextStep: "จัตุรถาภรณ์ช้างเผือก (จ.ช.)"
+            },
+            {
+                code: "จ.ช.",
+                fullName: "จัตุรถาภรณ์ช้างเผือก",
+                rankText: "ชั้นที่ 4 ตระกูลช้างเผือก",
+                color: "bg-rose-700",
+                criteria: "ข้าราชการระดับชำนาญงาน/ชำนาญการ ที่ได้รับชั้น จ.ม. มาแล้วไม่น้อยกว่า 5 ปีบริบูรณ์",
+                benefit: "สามารถใช้เป็นฐานในการเลื่อนขอชั้น ตริตาภรณ์มงกุฎไทย (ต.ม.) ต่อไป",
+                nextStep: "ตริตาภรณ์มงกุฎไทย (ต.ม.)"
+            },
+            {
+                code: "ต.ม.",
+                fullName: "ตริตาภรณ์มงกุฎไทย",
+                rankText: "ชั้นที่ 3 ตระกูลมงกุฎไทย",
+                color: "bg-indigo-700",
+                criteria: "ข้าราชการระดับชำนาญงาน (อาวุโสในสายงาน) ที่ได้รับชั้น จ.ช. มาแล้วไม่น้อยกว่า 5 ปี หรือข้าราชการระดับชำนาญการพิเศษ",
+                benefit: "เครื่องราชฯ ชั้น 3 เป็นเกียรติประวัติสำคัญก่อนเข้าสู่ระดับอาวุโส",
+                nextStep: "ตริตาภรณ์ช้างเผือก (ต.ช.)"
+            },
+            {
+                code: "ต.ช.",
+                fullName: "ตริตาภรณ์ช้างเผือก",
+                rankText: "ชั้นที่ 3 ตระกูลช้างเผือก",
+                color: "bg-red-800",
+                criteria: "ข้าราชการระดับชำนาญงาน/ชำนาญการพิเศษ ที่ได้รับชั้น ต.ม. มาแล้วไม่น้อยกว่า 5 ปีบริบูรณ์ (เป็นชั้นสูงสุดของระดับชำนาญงาน)",
+                benefit: "เป็นเกณฑ์ตั้งต้นสำคัญในการขอเลื่อนเป็นชั้น ท.ม. เมื่อได้เลื่อนระดับเป็น 'ระดับอาวุโส'",
+                nextStep: "ทวีติยาภรณ์มงกุฎไทย (ท.ม.)"
+            },
+            {
+                code: "ท.ม.",
+                fullName: "ทวีติยาภรณ์มงกุฎไทย",
+                rankText: "ชั้นที่ 2 ตระกูลมงกุฎไทย",
+                color: "bg-royal-800",
+                criteria: "【เกณฑ์ระดับอาวุโส】 ข้าราชการระดับอาวุโส สามารถขอพระราชทานชั้น ท.ม. ได้เมื่อดำรงตำแหน่งระดับอาวุโส และได้รับชั้น ต.ช. มาแล้วไม่น้อยกว่า 3 ปีบริบูรณ์",
+                benefit: "เครื่องราชฯ ชั้นสูงสำหรับผู้บริหารระดับต้น / ระดับอาวุโส / ชำนาญการพิเศษ",
+                nextStep: "ทวีติยาภรณ์ช้างเผือก (ท.ช.)"
+            },
+            {
+                code: "ท.ช.",
+                fullName: "ทวีติยาภรณ์ช้างเผือก",
+                rankText: "ชั้นที่ 2 ตระกูลช้างเผือก",
+                color: "bg-amber-600",
+                criteria: "【ชั้นสูงสุดปกติของระดับอาวุโส】 ข้าราชการระดับอาวุโส ที่ได้รับชั้น ท.ม. มาแล้วไม่น้อยกว่า 5 ปีบริบูรณ์ (เป็นชั้นสูงสุดตามปกติของระดับอาวุโส)",
+                benefit: "ได้รับเกียรติยศสูงสุดในกลุ่มต่ำกว่าสายสะพาย (มีสิทธิขอพระราชทานเพลิงศพ/ดินพระราชทานตามเกณฑ์)",
+                nextStep: "ประถมาภรณ์มงกุฎไทย (ป.ม.) - กรณีเข้าเงื่อนไขพิเศษ/เกษียณ"
+            },
+            {
+                code: "ป.ม.",
+                fullName: "ประถมาภรณ์มงกุฎไทย",
+                rankText: "ชั้นที่ 1 สายสะพาย (มงกุฎไทย)",
+                color: "bg-purple-800",
+                criteria: "ชั้นสายสะพายแรก: สำหรับระดับทักษะพิเศษ/เชี่ยวชาญ หรือระดับอาวุโส/ชำนาญการพิเศษ ที่ได้รับ ท.ช. มาแล้วไม่น้อยกว่า 5 ปี และเข้าหลักเกณฑ์พิเศษ (เช่น เกษียณอายุราชการ)",
+                benefit: "เครื่องราชอิสริยาภรณ์ชั้นสายสะพาย ได้รับเกียรติยศสูงสุดในพิธีการราชการ",
+                nextStep: "ประถมาภรณ์ช้างเผือก (ป.ช.)"
+            },
+            {
+                code: "ป.ช.",
+                fullName: "ประถมาภรณ์ช้างเผือก",
+                rankText: "ชั้นที่ 1 สายสะพาย (ช้างเผือก)",
+                color: "bg-emerald-800",
+                criteria: "สำหรับข้าราชการระดับทักษะพิเศษ เชี่ยวชาญ หรือทรงคุณวุฒิ ที่ได้รับชั้น ป.ม. มาแล้วไม่น้อยกว่า 3-5 ปีบริบูรณ์ตามหลักเกณฑ์",
+                benefit: "เครื่องราชอิสริยาภรณ์ชั้นสายสะพายระดับสูง",
+                nextStep: "มหาวชิรมงกุฎ (ม.ว.ม.)"
+            }
+        ];
+
+        // สถานะของแอปพลิเคชัน
+        let currentStepMode = 'auto';
+        let selectedMedalCode = 'ท.ม.';
+        const TODAY = new Date();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateSelectors();
+            renderDecorationButtons();
+            selectDecoration('ท.ม.');
+            displayCurrentDate();
+            
+            const inputs = ['birthDay', 'birthMonth', 'birthYear', 'startDay', 'startMonth', 'startYear', 'positionLevel', 'currentSalary'];
+            inputs.forEach(id => {
+                document.getElementById(id).addEventListener('change', calculateAll);
+                document.getElementById(id).addEventListener('input', calculateAll);
+            });
+
+            calculateAll();
+        });
+
+        function displayCurrentDate() {
+            const d = TODAY.getDate();
+            const m = THAI_MONTHS[TODAY.getMonth()];
+            const y = TODAY.getFullYear() + 543;
+            document.getElementById('currentDateDisplay').textContent = `${d} ${m} พ.ศ. ${y}`;
+        }
+
+        function initDateSelectors() {
+            const currentYearBE = TODAY.getFullYear() + 543;
+
+            ['birthDay', 'startDay'].forEach(id => {
+                const el = document.getElementById(id);
+                el.innerHTML = '';
+                for (let d = 1; d <= 31; d++) {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.textContent = d;
+                    el.appendChild(opt);
+                }
+            });
+
+            ['birthMonth', 'startMonth'].forEach(id => {
+                const el = document.getElementById(id);
+                el.innerHTML = '';
+                THAI_MONTHS.forEach((m, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = idx;
+                    opt.textContent = m;
+                    el.appendChild(opt);
+                });
+            });
+
+            const birthYearEl = document.getElementById('birthYear');
+            birthYearEl.innerHTML = '';
+            for (let y = currentYearBE - 65; y <= currentYearBE - 18; y++) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = `พ.ศ. ${y}`;
+                birthYearEl.appendChild(opt);
+            }
+
+            const startYearEl = document.getElementById('startYear');
+            startYearEl.innerHTML = '';
+            for (let y = currentYearBE - 45; y <= currentYearBE; y++) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = `พ.ศ. ${y}`;
+                startYearEl.appendChild(opt);
+            }
+
+            setDefaultValues();
+        }
+
+        function setDefaultValues() {
+            document.getElementById('birthDay').value = 16;
+            document.getElementById('birthMonth').value = 1; // กุมภาพันธ์
+            document.getElementById('birthYear').value = 2530;
+
+            document.getElementById('startDay').value = 1;
+            document.getElementById('startMonth').value = 0; // มกราคม
+            document.getElementById('startYear').value = 2556;
+
+            document.getElementById('positionLevel').value = 'อาวุโส';
+            document.getElementById('currentSalary').value = 38000;
+            document.getElementById('allowOverflowCeiling').checked = true;
+            
+            setStepMode('auto');
+            document.getElementById('autoStepPreset').value = '2.0';
+            document.getElementById('customStepsPerYear').value = '';
+            document.getElementById('customStepValue').value = '';
+        }
+
+        function resetDefaults() {
+            setDefaultValues();
+            selectDecoration('ท.ม.');
+            calculateAll();
+        }
+
+        function setStepMode(mode) {
+            currentStepMode = mode;
+            const btnAuto = document.getElementById('btnModeAuto');
+            const btnCustom = document.getElementById('btnModeCustom');
+            const panelAuto = document.getElementById('autoModePanel');
+            const panelCustom = document.getElementById('customModePanel');
+
+            if (mode === 'auto') {
+                btnAuto.className = "py-2 px-3 rounded-lg text-sm font-semibold bg-white text-royal-900 shadow-sm transition";
+                btnCustom.className = "py-2 px-3 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition";
+                panelAuto.classList.remove('hidden');
+                panelCustom.classList.add('hidden');
+            } else {
+                btnCustom.className = "py-2 px-3 rounded-lg text-sm font-semibold bg-white text-royal-900 shadow-sm transition";
+                btnAuto.className = "py-2 px-3 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition";
+                panelCustom.classList.remove('hidden');
+                panelAuto.classList.add('hidden');
+            }
+            calculateAll();
+        }
+
+        function getDateDiffYMD(startDate, endDate) {
+            if (endDate < startDate) return { years: 0, months: 0, days: 0, totalYearsDecimal: 0 };
+
+            let years = endDate.getFullYear() - startDate.getFullYear();
+            let months = endDate.getMonth() - startDate.getMonth();
+            let days = endDate.getDate() - startDate.getDate();
+
+            if (days < 0) {
+                months -= 1;
+                const prevMonthLastDay = new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate();
+                days += prevMonthLastDay;
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            let effectiveMonths = months + (days >= 15 ? 1 : 0);
+            let totalYearsDecimal = years + (effectiveMonths / 12);
+
+            return { years, months, days, totalYearsDecimal };
+        }
+
+        function calculateRetirementDate(birthYearAD, birthMonth, birthDay) {
+            let retireYearAD = birthYearAD + 60;
+            if (birthMonth > 9 || (birthMonth === 9 && birthDay > 1)) {
+                retireYearAD += 1;
+            }
+            return new Date(retireYearAD, 8, 30);
+        }
+
+        // ค้นหาช่วงชั้น (ขั้นต่ำ / ขั้นกลาง / ขั้นสูง / ทะลุระดับ) ณ อัตราเงินเดือนที่กำหนด
+        function getSalaryTierInfo(bandData, salary, allowOverflow) {
+            const availableTiers = bandData.tiers.filter(t => allowOverflow || !t.isOverflow);
+            for (let i = 0; i < availableTiers.length; i++) {
+                const t = availableTiers[i];
+                if (salary < t.max || i === availableTiers.length - 1) {
+                    return t;
+                }
+            }
+            return availableTiers[0];
+        }
+
+        // ฟังก์ชันคำนวณการเลื่อนเงินเดือนทีละรอบ (0.5 ปี = รอบ 1 เม.ย. หรือ 1 ต.ค.)
+        // เพื่อให้จังหวะการเปลี่ยนช่วงชั้น (เช่น ขั้นกลาง -> ขั้นสูง -> ทะลุชำนาญการพิเศษ) แม่นยำสมจริง
+        function advanceSalaryByRounds(startSalary, roundsCount, stepsPerYear, bandData, allowOverflow, customStepVal) {
+            const effectiveMax = allowOverflow ? bandData.overflowMax : bandData.normalMax;
+            let sal = startSalary;
+            const stepsPerRound = stepsPerYear / 2.0;
+
+            for (let r = 0; r < roundsCount; r++) {
+                if (sal >= effectiveMax) {
+                    sal = effectiveMax;
+                    break;
+                }
+                const tier = getSalaryTierInfo(bandData, sal, allowOverflow);
+                const stepVal = (customStepVal !== null) ? customStepVal : tier.stepVal;
+                sal = Math.min(effectiveMax, sal + (stepsPerRound * stepVal));
+            }
+            return sal;
+        }
+
+        function calculateAll() {
+            // 1. ดึงค่าวันเกิดและวันบรรจุ
+            const bDay = parseInt(document.getElementById('birthDay').value);
+            const bMonth = parseInt(document.getElementById('birthMonth').value);
+            const bYearBE = parseInt(document.getElementById('birthYear').value);
+            const bYearAD = bYearBE - 543;
+            const birthDate = new Date(bYearAD, bMonth, bDay);
+
+            const sDay = parseInt(document.getElementById('startDay').value);
+            const sMonth = parseInt(document.getElementById('startMonth').value);
+            const sYearBE = parseInt(document.getElementById('startYear').value);
+            const sYearAD = sYearBE - 543;
+            const startDate = new Date(sYearAD, sMonth, sDay);
+
+            // 2. คำนวณวันเกษียณ
+            const retireDate = calculateRetirementDate(bYearAD, bMonth, bDay);
+            const retireYearBE = retireDate.getFullYear() + 543;
+
+            // 3. คำนวณอายุตัวปัจจุบัน, อายุราชการปัจจุบัน, อายุราชการที่เหลือ, อายุราชการรวม
+            const ageNow = getDateDiffYMD(birthDate, TODAY);
+            const serviceNow = getDateDiffYMD(startDate, TODAY);
+            const serviceRemaining = getDateDiffYMD(TODAY, retireDate);
+            const retireDateInclusive = new Date(retireDate.getFullYear(), retireDate.getMonth(), retireDate.getDate() + 1);
+            const serviceTotal = getDateDiffYMD(startDate, retireDateInclusive);
+
+            document.getElementById('retirementFiscalYearBadge').textContent = `ปีงบประมาณเกษียณ ${retireYearBE}`;
+            document.getElementById('currentAgeText').textContent = `${ageNow.years} ปี ${ageNow.months} เดือน ${ageNow.days} วัน`;
+            document.getElementById('retirementDateText').textContent = `เกษียณวันที่ 30 กันยายน พ.ศ. ${retireYearBE}`;
+
+            document.getElementById('currentServiceText').textContent = `${serviceNow.years} ปี ${serviceNow.months} เดือน ${serviceNow.days} วัน`;
+            document.getElementById('currentServiceYearsDecimal').textContent = `คิดเป็น ${serviceNow.totalYearsDecimal.toFixed(2)} ปีงบประมาณ`;
+
+            document.getElementById('remainingServiceText').textContent = `${serviceRemaining.years} ปี ${serviceRemaining.months} เดือน ${serviceRemaining.days} วัน`;
+            const remainingRounds = Math.max(0, Math.round(serviceRemaining.totalYearsDecimal * 2));
+            document.getElementById('remainingRoundsText').textContent = `เหลือรอบเลื่อนขั้นอีกประมาณ ${remainingRounds} รอบ (เม.ย./ต.ค.)`;
+
+            document.getElementById('totalServiceText').textContent = `${serviceTotal.years} ปี ${serviceTotal.months} เดือน ${serviceTotal.days} วัน`;
+            document.getElementById('totalServiceMultiplier').textContent = `ตัวคูณอายุราชการ: ${serviceTotal.totalYearsDecimal.toFixed(2)} ปี`;
+
+            const totalDaysSpan = Math.max(1, retireDate - startDate);
+            const elapsedDaysSpan = Math.max(0, Math.min(totalDaysSpan, TODAY - startDate));
+            const progressPct = Math.round((elapsedDaysSpan / totalDaysSpan) * 100);
+            document.getElementById('progressPercentText').textContent = `${progressPct}%`;
+            document.getElementById('serviceProgressBar').style.width = `${progressPct}%`;
+
+            document.getElementById('timelineStartLabel').textContent = `เริ่มบรรจุ: ${sDay} ${THAI_MONTHS_SHORT[sMonth]} ${sYearBE}`;
+            document.getElementById('timelineEndLabel').textContent = `เกษียณ: 30 ก.ย. ${retireYearBE}`;
+
+            const eligibilityEl = document.getElementById('pensionEligibilityBadge');
+            if (serviceTotal.totalYearsDecimal >= 25 || (serviceTotal.totalYearsDecimal >= 10)) {
+                eligibilityEl.className = "text-emerald-600 font-semibold";
+                eligibilityEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>มีสิทธิรับบำนาญปกติ (อายุราชการรวม ${serviceTotal.years} ปี)`;
+            } else {
+                eligibilityEl.className = "text-amber-600 font-semibold";
+                eligibilityEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>อายุราชการไม่ถึงเกณฑ์ปกติ (รับบำเหน็จ)`;
+            }
+
+            // 4. ดึงข้อมูลตำแหน่ง บัญชีช่วงชั้น และสิทธิทะลุเพดาน
+            const levelName = document.getElementById('positionLevel').value;
+            const bandData = SALARY_BANDS[levelName];
+            const allowOverflow = document.getElementById('allowOverflowCeiling').checked;
+            const effectiveMaxSalary = allowOverflow ? bandData.overflowMax : bandData.normalMax;
+
+            document.getElementById('selectedLevelName').textContent = `ระดับ${levelName}`;
+            document.getElementById('tierLevelTitle').textContent = `ระดับ${levelName}`;
+            document.getElementById('normalMaxDisplay').textContent = `${bandData.normalMax.toLocaleString()} บาท`;
+            document.getElementById('overflowRuleDesc').textContent = bandData.overflowDesc;
+
+            const overflowRow = document.getElementById('overflowMaxRow');
+            if (bandData.overflowTarget && allowOverflow) {
+                overflowRow.classList.remove('hidden');
+                document.getElementById('overflowTargetName').textContent = bandData.overflowTarget;
+                document.getElementById('overflowMaxDisplay').textContent = `${bandData.overflowMax.toLocaleString()} บาท`;
+            } else {
+                overflowRow.classList.add('hidden');
+            }
+
+            let currentSalary = parseFloat(document.getElementById('currentSalary').value) || 0;
+
+            // 5. คำนวณอัตราการเลื่อนขั้นต่อปี และแสดงรายละเอียดช่วงชั้น (ต่ำ / กลาง / สูง)
+            let stepsPerYear = 2.0;
+            let customStepVal = null;
+
+            if (currentStepMode === 'auto') {
+                stepsPerYear = parseFloat(document.getElementById('autoStepPreset').value) || 2.0;
+            } else {
+                const customStepsInput = document.getElementById('customStepsPerYear').value;
+                const customValInput = document.getElementById('customStepValue').value;
+                stepsPerYear = (customStepsInput !== "" && !isNaN(parseFloat(customStepsInput))) ? parseFloat(customStepsInput) : 2.0;
+                if (customValInput !== "" && !isNaN(parseFloat(customValInput))) {
+                    customStepVal = parseFloat(customValInput);
+                }
+            }
+
+            const currentTier = getSalaryTierInfo(bandData, currentSalary, allowOverflow);
+            const activeStepVal = (customStepVal !== null) ? customStepVal : currentTier.stepVal;
+            const yearlySalaryIncrease = stepsPerYear * activeStepVal;
+
+            document.getElementById('currentTierBadge').textContent = `ฐานปัจจุบัน: ${currentTier.name}`;
+            document.getElementById('currentTierBadge').className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${currentTier.badgeClass}`;
+            document.getElementById('stepValueDisplay').textContent = `~${activeStepVal.toLocaleString()} บาท/ขั้น (${currentTier.name})`;
+            document.getElementById('stepsPerYearLabel').textContent = stepsPerYear.toFixed(1);
+            document.getElementById('yearlyIncreaseDisplay').textContent = `+${Math.round(yearlySalaryIncrease).toLocaleString()} บาท/ปี`;
+
+            // อัปเดตรายการช่วงชั้น (ขั้นต่ำ / ขั้นกลาง / ขั้นสูง / ทะลุระดับ)
+            const tierListEl = document.getElementById('tierBreakdownList');
+            tierListEl.innerHTML = '';
+            bandData.tiers.forEach(t => {
+                if (t.isOverflow && !allowOverflow) return;
+                const isCurrent = (t.name === currentTier.name);
+                const rangeText = t.min === 0 
+                    ? `ไม่เกิน ${t.max.toLocaleString()} บ.` 
+                    : `${(t.min + 1).toLocaleString()} – ${t.max.toLocaleString()} บ.`;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${
+                    isCurrent 
+                        ? 'bg-white border-royal-400 shadow-sm font-semibold text-royal-900' 
+                        : 'bg-white/50 border-slate-200/70 text-slate-600'
+                }`;
+                itemDiv.innerHTML = `
+                    <span class="flex items-center gap-1.5">
+                        ${isCurrent ? '<i class="fa-solid fa-caret-right text-gold-500"></i>' : '<span class="w-2"></span>'}
+                        <span>${t.name}</span>
+                        <span class="text-[10px] text-slate-400">(${rangeText})</span>
+                    </span>
+                    <span class="${isCurrent ? 'text-emerald-700 font-bold' : 'text-slate-700'}">~${t.stepVal.toLocaleString()} บ./ขั้น</span>
+                `;
+                tierListEl.appendChild(itemDiv);
+            });
+
+            // 6. จำลองเงินเดือนรายปีจนถึงปีเกษียณ และสร้างตาราง
+            const currentYearBE = TODAY.getFullYear() + 543;
+            const yearsToSimulate = Math.max(0, retireYearBE - currentYearBE);
+            
+            let simulatedSalary = currentSalary;
+            const tableBody = document.getElementById('projectionTableBody');
+            tableBody.innerHTML = '';
+
+            for (let i = 0; i <= yearsToSimulate; i++) {
+                const yearBE = currentYearBE + i;
+                const ageInYear = ageNow.years + i;
+                const serviceInYear = (serviceNow.totalYearsDecimal + i).toFixed(1);
+                const isRetireYear = (yearBE === retireYearBE);
+
+                if (i > 0) {
+                    // ปีเกษียณ (30 ก.ย.) ได้เลื่อนขั้นรอบ 1 เม.ย. (1 รอบ) ส่วนปีปกติได้ 2 รอบ (เม.ย. และ ต.ค.)
+                    const roundsThisYear = isRetireYear ? 1 : 2;
+                    simulatedSalary = advanceSalaryByRounds(
+                        simulatedSalary,
+                        roundsThisYear,
+                        stepsPerYear,
+                        bandData,
+                        allowOverflow,
+                        customStepVal
+                    );
+                }
+
+                const tierAtYear = getSalaryTierInfo(bandData, simulatedSalary, allowOverflow);
+                const isMaxCapped = simulatedSalary >= effectiveMaxSalary;
+                const isOverflowing = allowOverflow && bandData.overflowTarget && simulatedSalary > bandData.normalMax;
+
+                let statusBadgeHtml = '';
+                if (isMaxCapped) {
+                    statusBadgeHtml = isOverflowing
+                        ? `<span class="text-xs bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full font-semibold">เต็มเพดานทะลุ (${bandData.overflowTarget})</span>`
+                        : `<span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-semibold">เต็มเพดานระดับ${levelName}</span>`;
+                } else if (isOverflowing) {
+                    statusBadgeHtml = `<span class="text-xs bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full font-medium">ไหลข้ามไป${bandData.overflowTarget}</span>`;
+                } else {
+                    statusBadgeHtml = `<span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">เลื่อนขั้นปกติ</span>`;
+                }
+
+                const row = document.createElement('tr');
+                row.className = isRetireYear ? 'bg-gold-50/80 font-semibold' : (i === 0 ? 'bg-blue-50/40' : 'hover:bg-slate-50');
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2.5 whitespace-nowrap">
+                        พ.ศ. ${yearBE} 
+                        ${i === 0 ? '<span class="ml-1.5 text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">ปัจจุบัน</span>' : ''}
+                        ${isRetireYear ? '<span class="ml-1.5 text-[10px] bg-gold-200 text-gold-900 px-2 py-0.5 rounded-full">ปีเกษียณ</span>' : ''}
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">${ageInYear} ปี</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">${serviceInYear} ปี</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap">
+                        <span class="text-[11px] px-2 py-0.5 rounded-full font-medium ${tierAtYear.badgeClass}">
+                            ${tierAtYear.name}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-center text-slate-600">
+                        ${i === 0 ? '-' : (isMaxCapped ? '0 (เต็มขั้น)' : `${(isRetireYear ? stepsPerYear/2 : stepsPerYear)} ขั้น`)}
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-right font-bold ${isRetireYear ? 'text-royal-900' : 'text-slate-800'}">
+                        ${Math.round(simulatedSalary).toLocaleString()}
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-center">
+                        ${statusBadgeHtml}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            }
+
+            // 7. คำนวณบำนาญ (สูตรไม่เข้า กบข.: (เงินเดือนเดือนสุดท้าย x อายุราชการรวม) / 50)
+            const finalSalary = Math.round(simulatedSalary);
+            const totalYearsForPension = parseFloat(serviceTotal.totalYearsDecimal.toFixed(2));
+            
+            const rawPension = (finalSalary * totalYearsForPension) / 50;
+            const finalPension = Math.min(finalSalary, rawPension);
+            const pensionRatioPercent = finalSalary > 0 ? ((finalPension / finalSalary) * 100).toFixed(1) : 0;
+
+            document.getElementById('finalSalaryDisplay').innerHTML = `${finalSalary.toLocaleString()} <span class="text-sm font-normal text-royal-200">บาท</span>`;
+            
+            const ceilingNote = document.getElementById('ceilingReachedNote');
+            if (allowOverflow && bandData.overflowTarget && finalSalary > bandData.normalMax) {
+                if (finalSalary >= bandData.overflowMax) {
+                    ceilingNote.innerHTML = `<i class="fa-solid fa-angles-up mt-0.5"></i> <span>เต็มขั้น${levelName} และทะลุเต็มเพดาน${bandData.overflowTarget} (${bandData.overflowMax.toLocaleString()} บ.)</span>`;
+                    ceilingNote.className = "text-xs text-gold-300 mt-1.5 flex items-start gap-1.5 leading-snug";
+                } else {
+                    ceilingNote.innerHTML = `<i class="fa-solid fa-arrow-up-right-dots mt-0.5"></i> <span>ทะลุเพดาน${levelName} (${bandData.normalMax.toLocaleString()} บ.) ไปใช้เพดาน${bandData.overflowTarget}</span>`;
+                    ceilingNote.className = "text-xs text-emerald-300 mt-1.5 flex items-start gap-1.5 leading-snug";
+                }
+            } else if (finalSalary >= bandData.normalMax) {
+                ceilingNote.innerHTML = `<i class="fa-solid fa-circle-up mt-0.5"></i> <span>ถึงเพดานเงินเดือนระดับ${levelName} (${bandData.normalMax.toLocaleString()} บ.)</span>`;
+                ceilingNote.className = "text-xs text-gold-300 mt-1.5 flex items-start gap-1.5 leading-snug";
+            } else {
+                ceilingNote.innerHTML = `<i class="fa-solid fa-arrow-up-right-dots mt-0.5"></i> <span>ยังอยู่ในเพดานระดับ${levelName} (เหลืออีก ${(bandData.normalMax - finalSalary).toLocaleString()} บ.)</span>`;
+                ceilingNote.className = "text-xs text-royal-200 mt-1.5 flex items-start gap-1.5 leading-snug";
+            }
+
+            document.getElementById('pensionMonthlyDisplay').innerHTML = `${Math.round(finalPension).toLocaleString()} <span class="text-sm font-normal text-amber-100">บาท/เดือน</span>`;
+            document.getElementById('pensionPercentOfFinal').textContent = `คิดเป็น ${pensionRatioPercent}% ของเงินเดือนเดือนสุดท้าย`;
+
+            document.getElementById('formulaSalary').textContent = finalSalary.toLocaleString();
+            document.getElementById('formulaYears').textContent = totalYearsForPension.toFixed(2);
+            document.getElementById('formulaRawResult').textContent = rawPension.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const capCompareEl = document.getElementById('pensionCapCompare');
+            if (rawPension > finalSalary) {
+                capCompareEl.textContent = `ปรับลดเหลือ 100% ของเงินเดือนสุดท้าย (${finalSalary.toLocaleString()} บาท)`;
+                capCompareEl.className = "text-gold-300 font-semibold";
+            } else {
+                capCompareEl.textContent = `อยู่ในเกณฑ์ไม่เกิน 100% (รับเต็มจำนวน)`;
+                capCompareEl.className = "text-emerald-300 font-medium";
+            }
+        }
+
+        function renderDecorationButtons() {
+            const container = document.getElementById('decorationButtonsContainer');
+            container.innerHTML = '';
+
+            ROYAL_DECORATIONS.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `btn-medal-${item.code}`;
+                btn.type = 'button';
+                btn.onclick = () => selectDecoration(item.code);
+                btn.className = `flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all cursor-pointer text-center`;
+                btn.innerHTML = `
+                    <span class="text-sm sm:text-base font-bold tracking-wide">${item.code}</span>
+                    <span class="text-[10px] opacity-80 truncate w-full mt-0.5">${item.fullName.replace('ภรณ์', '.')}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectDecoration(code) {
+            selectedMedalCode = code;
+            const data = ROYAL_DECORATIONS.find(d => d.code === code);
+            if (!data) return;
+
+            ROYAL_DECORATIONS.forEach(item => {
+                const btn = document.getElementById(`btn-medal-${item.code}`);
+                if (item.code === code) {
+                    btn.className = `flex flex-col items-center justify-center p-2.5 rounded-xl border-2 border-gold-500 bg-royal-900 text-white shadow-md transform -translate-y-0.5 transition-all cursor-pointer text-center`;
+                } else {
+                    btn.className = `flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-royal-50 hover:border-royal-300 text-slate-700 transition-all cursor-pointer text-center`;
+                }
+            });
+
+            const badgeEl = document.getElementById('medalVisualBadge');
+            badgeEl.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex flex-col items-center justify-center text-white shadow-md shrink-0 font-bold border-2 border-white ${data.color}`;
+            document.getElementById('medalShortCode').textContent = data.code;
+            document.getElementById('medalFullName').textContent = `${data.fullName} (${data.code})`;
+            document.getElementById('medalOrderBadge').textContent = data.rankText;
+            document.getElementById('medalCriteriaText').innerHTML = `<strong>เงื่อนไขและเกณฑ์การขอพระราชทาน:</strong> ${data.criteria}`;
+            document.getElementById('medalBenefitText').textContent = data.benefit;
+            document.getElementById('medalNextStepText').textContent = `ลำดับชั้นถัดไป: ${data.nextStep}`;
+        }
+
+        function toggleTableCollapse() {
+            const wrapper = document.getElementById('projectionTableWrapper');
+            const btn = document.getElementById('toggleTableBtn');
+            if (wrapper.classList.contains('hidden')) {
+                wrapper.classList.remove('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-chevron-up mr-1"></i>ซ่อนตาราง`;
+            } else {
+                wrapper.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-chevron-down mr-1"></i>แสดงตาราง`;
+            }
+        }
+    </script>
+</body>
+</html>
